@@ -162,24 +162,29 @@ namespace Obedy
 
         private string GetUrls()
         {
-            List<string> list = new List<string>();
+            List<string> withGateway = new List<string>();
+            List<string> all = new List<string>();
             try
             {
                 foreach (NetworkInterface ni in NetworkInterface.GetAllNetworkInterfaces())
                 {
                     if (ni.OperationalStatus != OperationalStatus.Up) continue;
                     if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
-                    foreach (UnicastIPAddressInformation ua in ni.GetIPProperties().UnicastAddresses)
+                    IPInterfaceProperties props = ni.GetIPProperties();
+                    bool hasGateway = props.GatewayAddresses.Count > 0;
+                    foreach (UnicastIPAddressInformation ua in props.UnicastAddresses)
                     {
                         if (ua.Address.AddressFamily != AddressFamily.InterNetwork) continue;
                         string ip = ua.Address.ToString();
                         if (ip.StartsWith("127.") || ip.StartsWith("169.254.")) continue;
                         string url = "http://" + ip + ":" + _ctx.Config.port;
-                        if (!list.Contains(url)) list.Add(url);
+                        if (!all.Contains(url)) all.Add(url);
+                        if (hasGateway && !withGateway.Contains(url)) withGateway.Add(url);
                     }
                 }
             }
             catch { }
+            List<string> list = withGateway.Count > 0 ? withGateway : all;
             if (list.Count == 0)
                 list.Add("http://localhost:" + _ctx.Config.port);
             return string.Join("\r\n", list.ToArray());
