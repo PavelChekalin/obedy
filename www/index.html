@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Обеды">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Обеды</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Обеды</h1>
+  <div class="day" id="day">Загружаем меню…</div>
+  <div class="note" id="note"></div>
+</header>
+<main>
+  <section class="card namecard">
+    <label for="name">Твоё имя</label>
+    <input id="name" type="text" maxlength="50" autocomplete="name" placeholder="Например, Паша">
+  </section>
+  <div id="closed" class="banner" hidden>Приём заказа закрыт. Если нужно изменить — скажи Паше.</div>
+  <div id="error" class="banner error" hidden></div>
+  <div id="menu"></div>
+</main>
+<footer class="bar" id="bar">
+  <div class="total">Итого <b id="sum">0</b> ₽</div>
+  <button id="send" class="send" type="button">Отправить заказ</button>
+</footer>
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

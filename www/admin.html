@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f4f">
+<title>Сводка обедов</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="adminbody">
+<header class="top">
+  <h1>Сводка обедов</h1>
+  <div class="day" id="day"></div>
+</header>
+<main>
+  <section id="login" class="card login">
+    <label for="pin">Код сводки</label>
+    <input id="pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">
+    <button id="loginBtn" type="button">Открыть</button>
+    <div id="loginErr" class="banner" hidden></div>
+  </section>
+
+  <div id="panel" hidden>
+    <div class="stats">
+      <div class="stat">
+        <div class="statlabel">Заказов</div>
+        <div class="statvalue" id="peopleCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="statlabel">Сумма</div>
+        <div class="statvalue" id="grandTotal">0 ₽</div>
+      </div>
+    </div>
+
+    <div id="closedBanner" class="banner" hidden>Приём заказа закрыт</div>
+
+    <div class="actions">
+      <button id="closeBtn" type="button">Закрыть приём</button>
+    </div>
+
+    <section class="card">
+      <h2>Итого по позициям</h2>
+      <div id="totals"></div>
+    </section>
+
+    <section class="card">
+      <h2>Кто что заказал</h2>
+      <div id="people"></div>
+    </section>
+
+    <div class="updated" id="updated"></div>
+  </div>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>
