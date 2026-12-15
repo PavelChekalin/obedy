@@ -4,6 +4,7 @@
   var priceById = {};
   var closed = false;
   var lastSig = "";
+  var userStartedPicking = false;
 
   var nameInput = document.getElementById("name");
   var dayEl = document.getElementById("day");
@@ -26,10 +27,6 @@
   function formatDate(ds) {
     if (!ds || ds.length < 10) return ds || "";
     return ds.substr(8, 2) + "." + ds.substr(5, 2) + "." + ds.substr(0, 4);
-  }
-
-  function saveName() {
-    try { localStorage.setItem("obedy_name", nameInput.value.trim()); } catch (e) {}
   }
 
   function renderMenu() {
@@ -112,6 +109,7 @@
 
   function change(id, delta) {
     if (closed) return;
+    userStartedPicking = true;
     var cur = selected[id] || 0;
     var next = cur + delta;
     if (next < 0) next = 0;
@@ -203,6 +201,8 @@
     fetch("/api/myorder?name=" + encodeURIComponent(nm), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        if (nameInput.value.trim() !== nm) return;
+        if (userStartedPicking) return;
         var map = {};
         var items = (data && data.items) || [];
         for (var i = 0; i < items.length; i++) {
@@ -221,7 +221,6 @@
       showToast("Введите имя");
       return;
     }
-    saveName();
     var items = [];
     for (var id in selected) {
       if (!Object.prototype.hasOwnProperty.call(selected, id)) continue;
@@ -238,6 +237,10 @@
         sendBtn.disabled = closed;
         if (res && res.ok) {
           showToast(items.length ? "Заказ отправлен" : "Заказ отменён");
+          nameInput.value = "";
+          selected = {};
+          userStartedPicking = false;
+          if (menu) renderMenu();
           loadMenu();
         } else {
           showToast((res && res.error) ? res.error : "Не удалось отправить");
@@ -250,18 +253,18 @@
       });
   }
 
-  try {
-    var saved = localStorage.getItem("obedy_name");
-    if (saved) nameInput.value = saved;
-  } catch (e) {}
+  try { localStorage.removeItem("obedy_name"); } catch (e) {}
 
+  nameInput.addEventListener("input", function () {
+    selected = {};
+    userStartedPicking = false;
+    if (menu) renderMenu();
+  });
   nameInput.addEventListener("change", function () {
-    saveName();
     loadMyOrder();
   });
   sendBtn.onclick = submitOrder;
 
-  loadMenu().then(loadMyOrder);
-  loadMyOrder();
+  loadMenu();
   setInterval(loadMenu, 60000);
 })();
